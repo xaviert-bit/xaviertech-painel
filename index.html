@@ -18,7 +18,7 @@ th{color:#8ea6cc;font-weight:600}tr{border-bottom:1px solid #18305c}.pos{color:#
 </style></head><body><div class="w">
 <select id="emp" style="display:none;width:100%;margin:2px 0 6px;background:#13264a;color:#e8efff;border:1px solid #2a4680;border-radius:12px;padding:10px;font-size:15px;font-weight:600;color-scheme:dark"></select>
 <div class="tabs"><button data-t="res" class="on">Resultados</button><button data-t="rec">A receber</button><button data-t="inv">Investimentos</button><button data-t="met">Metas</button></div>
-<div style="display:flex;gap:6px;margin:6px 0 2px"><button id="bupd1" style="flex:1;min-width:0;background:#2f80ed;color:#fff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">⟳ Só esta empresa</button><button id="bupd" style="flex:1;min-width:0;background:#1d3566;color:#e8efff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">⟳ Todas as empresas</button></div><div class="s" id="updmsg" style="text-align:center"></div>
+<div style="display:flex;gap:6px;margin:6px 0 2px"><button id="bupd1" style="flex:1;min-width:0;background:#2f80ed;color:#fff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">⟳ Só esta empresa</button><button id="bupd" style="flex:1;min-width:0;background:#1d3566;color:#e8efff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">⟳ Todas as empresas</button></div><button id="bzap" style="width:100%;margin:6px 0 2px;background:#1f8f4e;color:#fff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">📲 Enviar resumo no WhatsApp</button><div class="s" id="updmsg" style="text-align:center"></div>
 <h1 id="tit">Resultados</h1><div class="s" id="sub">Carregando…</div>
 <div class="f" id="fper"><span class="s">Período</span><br><input type="date" id="de"> até <input type="date" id="ate">
 <div class="bt"><button data-p="hoje" class="on">Hoje</button><button data-p="ontem">Ontem</button><button data-p="7">7 dias</button><button data-p="mes">Mês</button><button data-p="mesant">Mês passado</button></div></div>
@@ -124,6 +124,13 @@ function amzEst(){var A=(R&&R.amazon_pedidos)||{},t=0;Object.keys(A).forEach(fun
 function pedidoTxt(){var p=R&&R.pedido;if(p&&p.em)$("updmsg").textContent="Último pedido "+p.em+(p.atendido?" • PC atendeu "+p.atendido:" • aguardando o PC")}
 function pedir(emp,b){b.disabled=true;$("updmsg").textContent="Enviando…";google.script.run.withSuccessHandler(function(r){b.disabled=false;$("updmsg").textContent=r.msg||r.erro}).withFailureHandler(function(x){b.disabled=false;$("updmsg").textContent="Erro: "+x.message}).pedirAtualizacao(TK,emp)}
 $("bupd").onclick=function(){pedir("",this)};$("bupd1").onclick=function(){pedir(EMP||(R&&R.empresa)||"",this)};
+function zap(){if(!R||!R.ok)return;var Rc=soma("Receita"),M=soma("Meta"),T=soma("Telegram"),C=soma("Custo"),L=Rc-C;
+ var pe=(R.de==R.ate?br(R.de).slice(0,5):br(R.de).slice(0,5)+" a "+br(R.ate).slice(0,5));
+ var ms=R.receber||{},ch=Object.keys(ms).sort(),hj=iso(new Date()).slice(0,7),k=ch.filter(function(x){return x>hj})[0]||ch[ch.length-1],rc=k?ms[k]:null;
+ var t="📊 Relatório Resumido — "+pe+(R.empresa?" ("+R.empresa+")":"")+"\n\n🛍️ Vendas: "+brl(Rc)+"\n💰 Investimento: "+brl(C)+"\n(Meta "+brl(M)+" · Telegram "+brl(T)+")\n"
+  +(rc?"🗓️ A receber "+rc.mes+": "+brl(rc.total)+"\n":"")+"✅ Lucro estimado: "+brl(L)+"\n🔄 ROAS: "+(C?num2(Rc/C)+"x":"—")+"\n📈 ROI: "+(C?(L>=0?"+":"")+Math.round(L/C*100)+"%":"—");
+ var n=String(R.whatsapp||"").replace(/\D/g,"");if(n&&n.length<=11)n="55"+n;location.href="https://wa.me/"+n+"?text="+encodeURIComponent(t)}
+$("bzap").onclick=zap;
 $("emp").onchange=function(){EMP=this.value;carregar()};
 document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){ABA=b.dataset.t;document.querySelectorAll(".tabs button").forEach(function(x){x.className=x==b?"on":""});mostrar()}});
 document.querySelectorAll(".bt button").forEach(function(b){b.onclick=function(){var x=per(b.dataset.p);$("de").value=x[0];$("ate").value=x[1];marca(b.dataset.p);carregar()}});

@@ -15,10 +15,11 @@ body{margin:0;background:#0a1324;color:#e8efff;font-family:-apple-system,Segoe U
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;text-align:right}td:first-child,th:first-child{text-align:left}
 th{color:#8ea6cc;font-weight:600}tr{border-bottom:1px solid #18305c}.pos{color:#4ade80}.neg{color:#f87171}
 #msg{color:#8ea6cc;text-align:center;padding:20px}
+.zb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.zb button{background:#1d3566;color:#e8efff;border:0;border-radius:16px;padding:7px 12px;font-size:13px}.zb button.on{background:#1f8f4e}
 </style></head><body><div class="w">
 <select id="emp" style="display:none;width:100%;margin:2px 0 6px;background:#13264a;color:#e8efff;border:1px solid #2a4680;border-radius:12px;padding:10px;font-size:15px;font-weight:600;color-scheme:dark"></select>
 <div class="tabs"><button data-t="res" class="on">Resultados</button><button data-t="rec">A receber</button><button data-t="inv">Investimentos</button><button data-t="met">Metas</button></div>
-<div style="display:flex;gap:6px;margin:6px 0 2px"><button id="bupd1" style="flex:1;min-width:0;background:#2f80ed;color:#fff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">⟳ Só esta empresa</button><button id="bupd" style="flex:1;min-width:0;background:#1d3566;color:#e8efff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">⟳ Todas as empresas</button></div><div style="display:flex;gap:6px;margin:6px 0 2px"><button id="bzap" style="flex:1;min-width:0;background:#1f8f4e;color:#fff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">📲 Resumo: esta empresa</button><button id="bzapT" style="flex:1;min-width:0;background:#17693a;color:#fff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">📲 Resumo: todas</button></div><div class="s" id="updmsg" style="text-align:center"></div>
+<div style="display:flex;gap:6px;margin:6px 0 2px"><button id="bupd1" style="flex:1;min-width:0;background:#2f80ed;color:#fff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">⟳ Só esta empresa</button><button id="bupd" style="flex:1;min-width:0;background:#1d3566;color:#e8efff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">⟳ Todas as empresas</button></div><button id="bzap" style="width:100%;margin:6px 0 2px;background:#1f8f4e;color:#fff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">📲 Resumo no WhatsApp</button><div class="f" id="zpan" style="display:none"><span class="s">Empresas</span><div class="zb" id="zemp"><button data-z="esta" class="on">Esta empresa</button><button data-z="todas" id="zT">Todas (uma mensagem cada)</button></div><div class="s" style="margin-top:10px">Período do resumo</div><input type="date" id="zde"> até <input type="date" id="zate"><div class="zb" id="zper"><button data-p="hoje">Hoje</button><button data-p="ontem">Ontem</button><button data-p="7">7 dias</button><button data-p="mes">Mês</button><button data-p="mesant">Mês passado</button></div><button id="zenv" style="width:100%;margin-top:12px;background:#1f8f4e;color:#fff;border:0;border-radius:12px;padding:11px;font-size:14px;font-weight:600">Enviar no WhatsApp</button></div><div class="s" id="updmsg" style="text-align:center"></div>
 <h1 id="tit">Resultados</h1><div class="s" id="sub">Carregando…</div>
 <div class="f" id="fper"><span class="s">Período</span><br><input type="date" id="de"> até <input type="date" id="ate">
 <div class="bt"><button data-p="hoje" class="on">Hoje</button><button data-p="ontem">Ontem</button><button data-p="7">7 dias</button><button data-p="mes">Mês</button><button data-p="mesant">Mês passado</button></div></div>
@@ -117,7 +118,7 @@ function receber(){var ms=R.receber||{},ch=Object.keys(ms).sort().reverse(),sel=
  $("out").innerHTML=h}
 var HK={ML:"Mercado Livre",Shopee:"Shopee",Amazon:"Amazon",AliBRL:"AliExpress",Awin:"Awin",YouTube:"YouTube",Magalu:"Magalu"};
 function hora(k){var H=(R&&R.horas)||{},t=H[HK[k]]||"",s=t?"atualizado "+t.slice(0,5)+" "+t.slice(-5):"";if(k=="ML"&&R.ml_site)s+=(s?" • ":"")+"site até "+R.ml_site;return s?"<span class=s style=font-size:11px;display:block>"+s+"</span>":""}
-function empresas(){var s=$("emp"),L=(R&&R.empresas)||[];$("bzapT").style.display=L.length<2?"none":"";if(L.length<2){s.style.display="none";return}
+function empresas(){var s=$("emp"),L=(R&&R.empresas)||[];$("zT").style.display=L.length<2?"none":"";if(L.length<2){s.style.display="none";return}
  if(s.options.length!==L.length){s.innerHTML="";L.forEach(function(n){var o=document.createElement("option");o.value=n;o.textContent="Empresa: "+n;s.appendChild(o)})}
  s.value=R.empresa||L[0];s.style.display=""}
 function amzEst(){var A=(R&&R.amazon_pedidos)||{},t=0;Object.keys(A).forEach(function(k){if(k>=R.de&&k<=R.ate)t+=Number(A[k])||0});
@@ -125,19 +126,29 @@ function amzEst(){var A=(R&&R.amazon_pedidos)||{},t=0;Object.keys(A).forEach(fun
 function pedidoTxt(){var p=R&&R.pedido;if(p&&p.em)$("updmsg").textContent="Último pedido "+p.em+(p.atendido?" • PC atendeu "+p.atendido:" • aguardando o PC")}
 function pedir(emp,b){b.disabled=true;$("updmsg").textContent="Enviando…";google.script.run.withSuccessHandler(function(r){b.disabled=false;$("updmsg").textContent=r.msg||r.erro}).withFailureHandler(function(x){b.disabled=false;$("updmsg").textContent="Erro: "+x.message}).pedirAtualizacao(TK,emp)}
 $("bupd").onclick=function(){pedir("",this)};$("bupd1").onclick=function(){pedir(EMP||(R&&R.empresa)||"",this)};
-function zapPedir(b,t,todas){b.disabled=true;$("updmsg").textContent="Enviando…";
- google.script.run.withSuccessHandler(function(r){b.disabled=false;$("updmsg").textContent=r.msg||r.erro}).withFailureHandler(function(x){b.disabled=false;$("updmsg").textContent="Erro: "+x.message}).pedirZap(TK,t,todas?"1":"",R.de,R.ate)}
-function zap(todas){if(!R||!R.ok)return;
- if(todas){if(!R.zap_pc){$("updmsg").textContent="Para mandar todas as empresas, conecte o WhatsApp no programa do PC (Configurações › Conectar WhatsApp).";return}
-  zapPedir($("bzapT"),"",true);return}
- var Rc=soma("Receita"),M=soma("Meta"),T=soma("Telegram"),C=soma("Custo"),L=Rc-C;
- var pe=(R.de==R.ate?br(R.de).slice(0,5):br(R.de).slice(0,5)+" a "+br(R.ate).slice(0,5));
- var ms=R.receber||{},ch=Object.keys(ms).sort(),hj=iso(new Date()).slice(0,7),k=ch.filter(function(x){return x>hj})[0]||ch[ch.length-1],rc=k?ms[k]:null;
- var t=(R.empresa?"🏢 *"+R.empresa+"*\n":"")+"📊 Relatório Resumido — "+pe+"\n\n🛍️ Vendas: "+brl(Rc)+"\n💰 Investimento: "+brl(C)+"\n(Meta "+brl(M)+" · Telegram "+brl(T)+")\n"
-  +(rc?"🗓️ A receber "+rc.mes+": "+brl(rc.total)+"\n":"")+"✅ Lucro estimado: "+brl(L)+"\n🔄 ROAS: "+(C?num2(Rc/C)+"x":"—")+"\n📈 ROI: "+(C?(L>=0?"+":"")+Math.round(L/C*100)+"%":"—");
- if(R.zap_pc){zapPedir($("bzap"),t,false);return}
- var n=String(R.whatsapp||"").replace(/\D/g,"");if(n&&n.length<=11)n="55"+n;location.href="https://wa.me/"+n+"?text="+encodeURIComponent(t)}
-$("bzap").onclick=function(){zap(false)};$("bzapT").onclick=function(){zap(true)};
+var ZM="esta";
+function zfalha(b){return function(x){b.disabled=false;$("updmsg").textContent="Erro: "+x.message}}
+function zapTexto(D){var S=function(k){return D.linhas.reduce(function(t,l){return t+(Number(l[k])||0)},0)};
+ var Rc=S("Receita"),M=S("Meta"),T=S("Telegram"),C=S("Custo"),L=Rc-C;
+ var pe=(D.de==D.ate?br(D.de).slice(0,5):br(D.de).slice(0,5)+" a "+br(D.ate).slice(0,5));
+ var ms=D.receber||{},ch=Object.keys(ms).sort(),hj=iso(new Date()).slice(0,7),k=ch.filter(function(x){return x>hj})[0]||ch[ch.length-1],rc=k?ms[k]:null;
+ return (D.empresa?"🏢 *"+D.empresa+"*\n":"")+"📊 Relatório Resumido — "+pe+"\n\n🛍️ Vendas: "+brl(Rc)+"\n💰 Investimento: "+brl(C)+"\n(Meta "+brl(M)+" · Telegram "+brl(T)+")\n"
+  +(rc?"🗓️ A receber "+rc.mes+": "+brl(rc.total)+"\n":"")+"✅ Lucro estimado: "+brl(L)+"\n🔄 ROAS: "+(C?num2(Rc/C)+"x":"—")+"\n📈 ROI: "+(C?(L>=0?"+":"")+Math.round(L/C*100)+"%":"—")}
+function zok(b){return function(r){b.disabled=false;$("updmsg").textContent=r.msg||r.erro;if(r.ok)$("zpan").style.display="none"}}
+$("bzap").onclick=function(){var p=$("zpan");if(p.style.display=="none"){$("zde").value=$("de").value;$("zate").value=$("ate").value;
+ document.querySelectorAll("#zper button").forEach(function(y){y.className=""});p.style.display=""}else p.style.display="none"};
+document.querySelectorAll("#zemp button").forEach(function(b){b.onclick=function(){ZM=b.dataset.z;document.querySelectorAll("#zemp button").forEach(function(x){x.className=x==b?"on":""})}});
+document.querySelectorAll("#zper button").forEach(function(b){b.onclick=function(){var x=per(b.dataset.p);$("zde").value=x[0];$("zate").value=x[1];document.querySelectorAll("#zper button").forEach(function(y){y.className=y==b?"on":""})}});
+$("zenv").onclick=function(){var b=this,de=$("zde").value,ate=$("zate").value;if(!de||!ate){$("updmsg").textContent="Escolha as datas do resumo.";return}
+ if(ate<de){var t0=de;de=ate;ate=t0}
+ if(ZM=="todas"){if(!R||!R.zap_pc){$("updmsg").textContent="Para mandar todas as empresas, conecte o WhatsApp no programa do PC (Configurações › Conectar WhatsApp).";return}
+  b.disabled=true;$("updmsg").textContent="Enviando…";google.script.run.withSuccessHandler(zok(b)).withFailureHandler(zfalha(b)).pedirZap(TK,"","1",de,ate);return}
+ b.disabled=true;$("updmsg").textContent="Montando o resumo…";
+ google.script.run.withSuccessHandler(function(D){if(!D||!D.ok){b.disabled=false;$("updmsg").textContent=(D&&D.erro)||"Erro ao ler a planilha";return}
+  var t=zapTexto(D);
+  if(D.zap_pc){$("updmsg").textContent="Enviando…";google.script.run.withSuccessHandler(zok(b)).withFailureHandler(zfalha(b)).pedirZap(TK,t,"",de,ate);return}
+  b.disabled=false;$("zpan").style.display="none";var n=String(D.whatsapp||"").replace(/\D/g,"");if(n&&n.length<=11)n="55"+n;location.href="https://wa.me/"+n+"?text="+encodeURIComponent(t)})
+ .withFailureHandler(zfalha(b)).dadosPeriodo(TK,de,ate,EMP||(R&&R.empresa)||"")};
 $("emp").onchange=function(){EMP=this.value;carregar()};
 document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){ABA=b.dataset.t;document.querySelectorAll(".tabs button").forEach(function(x){x.className=x==b?"on":""});mostrar()}});
 document.querySelectorAll(".bt button").forEach(function(b){b.onclick=function(){var x=per(b.dataset.p);$("de").value=x[0];$("ate").value=x[1];marca(b.dataset.p);carregar()}});

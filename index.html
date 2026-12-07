@@ -19,7 +19,7 @@ th{color:#8ea6cc;font-weight:600}tr{border-bottom:1px solid #18305c}.pos{color:#
 </style></head><body><div class="w">
 <select id="emp" style="display:none;width:100%;margin:2px 0 6px;background:#13264a;color:#e8efff;border:1px solid #2a4680;border-radius:12px;padding:10px;font-size:15px;font-weight:600;color-scheme:dark"></select>
 <div class="tabs"><button data-t="res" class="on">Resultados</button><button data-t="rec">A receber</button><button data-t="inv">Investimentos</button><button data-t="met">Metas</button></div>
-<div style="display:flex;gap:6px;margin:6px 0 2px"><button id="bupd1" style="flex:1;min-width:0;background:#2f80ed;color:#fff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">⟳ Só esta empresa</button><button id="bupd" style="flex:1;min-width:0;background:#1d3566;color:#e8efff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">⟳ Todas as empresas</button></div><button id="bzap" style="width:100%;margin:6px 0 2px;background:#1f8f4e;color:#fff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">📲 Resumo no WhatsApp</button><div class="f" id="zpan" style="display:none"><span class="s">Empresas</span><div class="zb" id="zemp"><button data-z="esta" class="on">Esta empresa</button><button data-z="todas" id="zT">Todas (uma mensagem cada)</button></div><div class="s" style="margin-top:10px">Período do resumo</div><input type="date" id="zde"> até <input type="date" id="zate"><div class="zb" id="zper"><button data-p="hoje">Hoje</button><button data-p="ontem">Ontem</button><button data-p="7">7 dias</button><button data-p="mes">Mês</button><button data-p="mesant">Mês passado</button></div><div class="s" style="margin-top:10px">Enviar para</div><div id="zdest" style="margin-top:4px"></div><button id="zenv" style="width:100%;margin-top:12px;background:#1f8f4e;color:#fff;border:0;border-radius:12px;padding:11px;font-size:14px;font-weight:600">Enviar no WhatsApp</button></div><div class="s" id="updmsg" style="text-align:center"></div>
+<div style="display:flex;gap:6px;margin:6px 0 2px"><button id="bupd1" style="flex:1;min-width:0;background:#2f80ed;color:#fff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">⟳ Só esta empresa</button><button id="bupd" style="flex:1;min-width:0;background:#1d3566;color:#e8efff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">⟳ Todas as empresas</button></div><button id="bzap" style="width:100%;margin:6px 0 2px;background:#1f8f4e;color:#fff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">📲 Resumo no WhatsApp</button><div class="f" id="zpan" style="display:none"><span class="s">Empresas</span><div class="zb" id="zemp"><button data-z="esta" class="on">Esta empresa</button><button data-z="todas" id="zT">Todas (uma mensagem cada)</button></div><div class="s" style="margin-top:10px">Período do resumo</div><input type="date" id="zde"> até <input type="date" id="zate"><div class="zb" id="zper"><button data-p="hoje">Hoje</button><button data-p="ontem">Ontem</button><button data-p="7">7 dias</button><button data-p="mes">Mês</button><button data-p="mesant">Mês passado</button></div><div class="s" style="margin-top:10px">Enviar para</div><div id="zdest" style="margin-top:4px"></div><button id="zenv" style="width:100%;margin-top:12px;background:#1f8f4e;color:#fff;border:0;border-radius:12px;padding:11px;font-size:14px;font-weight:600">Enviar no WhatsApp</button><div id="zcon" style="margin-top:14px;border-top:1px solid #2a4680;padding-top:10px"></div></div><div class="s" id="updmsg" style="text-align:center"></div>
 <h1 id="tit">Resultados</h1><div class="s" id="sub">Carregando…</div>
 <div class="f" id="fper"><span class="s">Período</span><br><input type="date" id="de"> até <input type="date" id="ate">
 <div class="bt"><button data-p="hoje" class="on">Hoje</button><button data-p="ontem">Ontem</button><button data-p="7">7 dias</button><button data-p="mes">Mês</button><button data-p="mesant">Mês passado</button></div></div>
@@ -48,7 +48,9 @@ Object.defineProperty(window.google.script,"run",{get:function(){var s=null,f=nu
  withSuccessHandler:function(fn){s=fn;return o},withFailureHandler:function(fn){f=fn;return o},
  dadosPeriodo:function(tk,de,ate,emp){chamar({api:"dados",token:tk,de:de,ate:ate,empresa:emp||""},s,f)},
  pedirAtualizacao:function(tk,emp){chamar({api:"pedir",token:tk,empresa:emp||""},s,f)},
- pedirZap:function(tk,t,todas,de,ate,dest){chamar({api:"zap",token:tk,texto:t,todas:todas||"",de:de||"",ate:ate||"",destinos:dest||"eu"},s,f)}};return o}});
+ pedirZap:function(tk,t,todas,de,ate,dest){chamar({api:"zap",token:tk,texto:t,todas:todas||"",de:de||"",ate:ate||"",destinos:dest||"eu"},s,f)},
+ pedirConexao:function(tk,modo,num){chamar({api:"conectar",token:tk,modo:modo,numero:num||""},s,f)},
+ lerConexao:function(tk){chamar({api:"conexao",token:tk},s,f)}};return o}});
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
 </script>
 <script>
@@ -136,11 +138,36 @@ function zapTexto(D){var S=function(k){return D.linhas.reduce(function(t,l){retu
   +(rc?"🗓️ A receber "+rc.mes+": "+brl(rc.total)+"\n":"")+"✅ Lucro estimado: "+brl(L)+"\n🧾 Lucro tirando imposto ("+num2(Number(D.imposto)||0).replace(",00","")+"%): "+brl(Rc-Rc*(Number(D.imposto)||0)/100-C)+"\n🔄 ROAS: "+(C?num2(Rc/C)+"x":"—")+"\n📈 ROI: "+(C?(L>=0?"+":"")+Math.round(L/C*100)+"%":"—")}
 function zok(b){return function(r){b.disabled=false;$("updmsg").textContent=r.msg||r.erro;if(r.ok)$("zpan").style.display="none"}}
 $("bzap").onclick=function(){var p=$("zpan");if(p.style.display=="none"){$("zde").value=$("de").value;$("zate").value=$("ate").value;
- document.querySelectorAll("#zper button").forEach(function(y){y.className=""});zDestinos();p.style.display=""}else p.style.display="none"};
+ document.querySelectorAll("#zper button").forEach(function(y){y.className=""});zDestinos();zCon();p.style.display=""}else p.style.display="none"};
 function zDestinos(){var L=(R&&R.zap_destinos)||[],box=$("zdest"),ant=[];try{ant=JSON.parse(localStorage.getItem("xt_zap_dest")||"[]")}catch(e){}
  if(!ant.length)ant=["eu"];if(!L.length)L=[{id:"eu",nome:"Meu WhatsApp"}];
  box.innerHTML=L.map(function(d){return "<label style=\"display:block;padding:6px 2px;font-size:14px\"><input type=checkbox value=\""+d.id.replace(/"/g,"&quot;")+"\""+(ant.indexOf(d.id)>=0||L.length==1?" checked":"")+" style=\"width:auto;margin-right:8px\">"+d.nome+(d.grupo?" <span class=s>(grupo)</span>":"")+"</label>"}).join("")}
 function zEscolhidos(){var ids=[].slice.call(document.querySelectorAll("#zdest input:checked")).map(function(x){return x.value});try{localStorage.setItem("xt_zap_dest",JSON.stringify(ids))}catch(e){}return ids}
+function fmtTel(n){n=String(n||"").replace(/\D/g,"");if(n.length==13)return "+55 "+n.slice(2,4)+" "+n.slice(4,9)+"-"+n.slice(9);if(n.length==12)return "+55 "+n.slice(2,4)+" "+n.slice(4,8)+"-"+n.slice(8);return n?"+"+n:""}
+var ZBT='style="width:100%;margin-top:8px;background:#1d3566;color:#e8efff;border:0;border-radius:12px;padding:10px;font-size:13px;font-weight:600"';
+function zCon(){var c=$("zcon"),ok=R&&R.zap_pc;
+ c.innerHTML='<div class="s">'+(ok?"WhatsApp do PC: ✅ "+(fmtTel(R.zap_numero)||"conectado")+(R.zap_apelido?" • "+R.zap_apelido:""):"⚠️ WhatsApp do PC desconectado")+'</div><button id="zrec" '+ZBT+'>🔗 Reconectar WhatsApp do PC</button><div id="zrecp" style="display:none"></div>';
+ $("zrec").onclick=zRecPainel}
+function zRecPainel(){var p=$("zrecp");if(p.style.display==""){p.style.display="none";return}p.style.display="";
+ p.innerHTML='<div class="s" style="margin-top:10px">Número que vai ficar conectado</div><input id="znum" type="tel" style="width:100%;box-sizing:border-box;margin-top:4px" value="'+(fmtTel(R.zap_numero)||"")+'">'+
+ '<div class="zb"><button id="zcod">Código de 8 letras</button><button id="zqr">QR code</button><button id="znovo">Trocar de número</button></div>'+
+ '<div class="s" style="margin-top:6px">Código: você digita no WhatsApp desse número, sem precisar de câmera. QR code: precisa ler com a câmera de outro aparelho.</div><div id="zrecst" style="margin-top:10px"></div>';
+ $("zcod").onclick=function(){zPedirCon("codigo")};$("zqr").onclick=function(){zPedirCon("qr")};
+ $("znovo").onclick=function(){if(confirm("Desconectar o WhatsApp atual do PC e conectar o número digitado?"))zPedirCon("novo")}}
+var ZT=null;
+function zPedirCon(modo){var n=$("znum").value;if(modo!="qr"&&n.replace(/\D/g,"").length<10){$("zrecst").textContent="Digite o número com DDD.";return}
+ $("zrecst").innerHTML='<div class="s">Pedindo ao PC… ele confere a cada 30 segundos.</div>';
+ google.script.run.withSuccessHandler(function(r){if(!r||!r.ok){$("zrecst").textContent=(r&&r.erro)||"Erro";return}zAcompanhar(Date.now())})
+ .withFailureHandler(function(x){$("zrecst").textContent="Erro: "+x.message}).pedirConexao(TK,modo,n)}
+function zAcompanhar(t0){clearTimeout(ZT);google.script.run.withSuccessHandler(function(c){var st=$("zrecst");if(!st)return;c=c||{};var h="";
+ if(!c.estado||c.estado=="aguardando")h='<div class="s">Aguardando o PC pegar o pedido (PC ligado com o programa aberto)…</div>';
+ else if(c.estado=="abrindo")h='<div class="s">'+c.msg+'</div>';
+ else if(c.estado=="codigo")h='<div class="s">No celular do número '+fmtTel(c.numero)+': WhatsApp › ⋮ › Aparelhos conectados › Conectar um aparelho › <b>Conectar com número de telefone</b>, e digite:</div><div style="font-size:34px;font-weight:700;letter-spacing:5px;text-align:center;margin:12px 0">'+c.codigo+'</div>';
+ else if(c.estado=="qr")h='<div class="s">Leia com o WhatsApp do número que vai conectar (⋮ › Aparelhos conectados › Conectar um aparelho):</div><div style="background:#fff;padding:14px;border-radius:12px;text-align:center;margin-top:8px"><img style="width:100%;max-width:280px;image-rendering:pixelated" src="data:image/png;base64,'+c.qr+'"></div>';
+ else if(c.estado=="ok"){st.innerHTML='<div style="color:#4ade80;font-weight:600">✅ Conectado: '+fmtTel(c.numero)+'</div>';R.zap_pc=true;R.zap_numero=c.numero;return}
+ else if(c.estado=="erro"){st.innerHTML='<div style="color:#f87171">'+(c.msg||"Erro")+'</div>';return}
+ st.innerHTML=h;if(Date.now()-t0<7*60000)ZT=setTimeout(function(){zAcompanhar(t0)},3000);else st.innerHTML='<div class="s">Demorou demais. Confira se o PC está ligado e tente de novo.</div>'})
+ .withFailureHandler(function(){ZT=setTimeout(function(){zAcompanhar(t0)},5000)}).lerConexao(TK)}
 document.querySelectorAll("#zemp button").forEach(function(b){b.onclick=function(){ZM=b.dataset.z;document.querySelectorAll("#zemp button").forEach(function(x){x.className=x==b?"on":""})}});
 document.querySelectorAll("#zper button").forEach(function(b){b.onclick=function(){var x=per(b.dataset.p);$("zde").value=x[0];$("zate").value=x[1];document.querySelectorAll("#zper button").forEach(function(y){y.className=y==b?"on":""})}});
 $("zenv").onclick=function(){var b=this,de=$("zde").value,ate=$("zate").value,dest=zEscolhidos();if(!de||!ate){$("updmsg").textContent="Escolha as datas do resumo.";return}

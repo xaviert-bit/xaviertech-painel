@@ -46,7 +46,8 @@ window.google={script:{}};
 Object.defineProperty(window.google.script,"run",{get:function(){var s=null,f=null,o={
  withSuccessHandler:function(fn){s=fn;return o},withFailureHandler:function(fn){f=fn;return o},
  dadosPeriodo:function(tk,de,ate,emp){chamar({api:"dados",token:tk,de:de,ate:ate,empresa:emp||""},s,f)},
- pedirAtualizacao:function(tk,emp){chamar({api:"pedir",token:tk,empresa:emp||""},s,f)}};return o}});
+ pedirAtualizacao:function(tk,emp){chamar({api:"pedir",token:tk,empresa:emp||""},s,f)},
+ pedirZap:function(tk,t){chamar({api:"zap",token:tk,texto:t},s,f)}};return o}});
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
 </script>
 <script>
@@ -129,6 +130,8 @@ function zap(){if(!R||!R.ok)return;var Rc=soma("Receita"),M=soma("Meta"),T=soma(
  var ms=R.receber||{},ch=Object.keys(ms).sort(),hj=iso(new Date()).slice(0,7),k=ch.filter(function(x){return x>hj})[0]||ch[ch.length-1],rc=k?ms[k]:null;
  var t="📊 Relatório Resumido — "+pe+(R.empresa?" ("+R.empresa+")":"")+"\n\n🛍️ Vendas: "+brl(Rc)+"\n💰 Investimento: "+brl(C)+"\n(Meta "+brl(M)+" · Telegram "+brl(T)+")\n"
   +(rc?"🗓️ A receber "+rc.mes+": "+brl(rc.total)+"\n":"")+"✅ Lucro estimado: "+brl(L)+"\n🔄 ROAS: "+(C?num2(Rc/C)+"x":"—")+"\n📈 ROI: "+(C?(L>=0?"+":"")+Math.round(L/C*100)+"%":"—");
+ if(R.zap_pc){var b=$("bzap");b.disabled=true;$("updmsg").textContent="Enviando…";
+  google.script.run.withSuccessHandler(function(r){b.disabled=false;$("updmsg").textContent=r.msg||r.erro}).withFailureHandler(function(x){b.disabled=false;$("updmsg").textContent="Erro: "+x.message}).pedirZap(TK,t);return}
  var n=String(R.whatsapp||"").replace(/\D/g,"");if(n&&n.length<=11)n="55"+n;location.href="https://wa.me/"+n+"?text="+encodeURIComponent(t)}
 $("bzap").onclick=zap;
 $("emp").onchange=function(){EMP=this.value;carregar()};

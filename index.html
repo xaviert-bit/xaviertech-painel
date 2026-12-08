@@ -237,7 +237,13 @@ function investimentos(){var Rc=soma("Receita"),M=soma("Meta"),T=soma("Telegram"
  h+="<div class=c><span class=s>POR DIA</span><table><tr><th>Dia</th><th>Meta</th><th>Telegram</th><th>Lucro</th><th>ROI</th></tr>";
  dias.forEach(function(l){var lc=l.Receita-l.Custo;h+="<tr><td>"+l.data.slice(0,5)+"</td><td>"+brl(l.Meta)+"</td><td>"+brl(l.Telegram)+"</td><td class="+(lc<0?"neg":"pos")+">"+brl(lc)+"</td><td>"+(l.Custo?pct(lc/l.Custo):"—")+"</td></tr>"});
  if(!dias.length)h+="<tr><td colspan=5 style=text-align:center>Sem valores nesse período</td></tr>";
- $("out").innerHTML=h+"</table></div>"}
+ var bi='<div style="display:flex;gap:6px;margin:2px 0 4px"><button id=invatu style="flex:1;background:#2f80ed;color:#fff;border:0;border-radius:12px;padding:11px 4px;font-size:14px;font-weight:600">⟳ Atualizar</button><button id=invimp style="flex:1;background:#1d3566;color:#e8efff;border:0;border-radius:12px;padding:11px 4px;font-size:14px;font-weight:600">⬇️ Importar da planilha</button></div><div class=s id=invmsg style="text-align:center;margin-bottom:8px">Os valores aqui já vêm da planilha. Importar atualiza também o programa do PC.</div>';
+ $("out").innerHTML=bi+h+"</table></div>";
+ $("invatu").onclick=function(){carregar()};
+ $("invimp").onclick=function(){var b=this,ms={};R.linhas.forEach(function(l){var p=String(l.data||"").split("/");if(p.length==3)ms[p[1]+"/"+p[2]]=1});
+  var lista=Object.keys(ms);if(!lista.length){var d=new Date();lista=[("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear()]}
+  b.disabled=true;$("invmsg").textContent="Enviando ao PC…";
+  google.script.run.withSuccessHandler(function(r){b.disabled=false;$("invmsg").textContent=r.ok?"Pedido enviado: o PC importa os investimentos de "+lista.join(", ")+" em até 1 minuto.":(r.erro||"Erro")}).withFailureHandler(function(x){b.disabled=false;$("invmsg").textContent="Erro: "+x.message}).pedirCfgPc(TK,JSON.stringify({empresa:R.empresa,importar_invest:lista}))}}
 function receber(){var ms=R.receber||{},ch=Object.keys(ms).sort().reverse(),sel=$("mes");
  if(!ch.length){$("out").innerHTML="<div id=msg>Ainda não há comissões a receber salvas.<br>No programa do PC, abra \"Comissões a receber\" e atualize.</div>";return}
  if(sel.options.length!=ch.length){var atual=sel.value;sel.innerHTML="";ch.forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=ms[k].mes;sel.appendChild(o)});

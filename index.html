@@ -53,7 +53,8 @@ Object.defineProperty(window.google.script,"run",{get:function(){var s=null,f=nu
  pedirConexao:function(tk,modo,num){chamar({api:"conectar",token:tk,modo:modo,numero:num||""},s,f)},
  lerConexao:function(tk){chamar({api:"conexao",token:tk},s,f)},
  pedirZapCfg:function(tk,d){chamar({api:"zapcfg",token:tk,dados:d},s,f)},
- pedirTgCfg:function(tk,d){chamar({api:"tgcfg",token:tk,dados:d},s,f)}};return o}});
+ pedirTgCfg:function(tk,d){chamar({api:"tgcfg",token:tk,dados:d},s,f)},
+ pedirCfgPc:function(tk,d){chamar({api:"cfgpc",token:tk,dados:d},s,f)}};return o}});
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
 </script>
 <script>
@@ -158,8 +159,40 @@ function tgLigar(){if(!$("tgsalvar"))return;
  if($("tgcod"))$("tgcod").onclick=function(){tgPedir({login:{passo:"codigo",api_id:$("tgid").value.trim(),api_hash:$("tghash").value.trim(),telefone:$("tgtel").value.trim()}},this,"tglmsg")};
  if($("tgent"))$("tgent").onclick=function(){if(!$("tgc").value.trim()&&!$("tgs").value){$("tglmsg").textContent="Digite o código.";return}tgPedir({login:{passo:"entrar",codigo:$("tgc").value.trim(),senha:$("tgs").value}},this,"tglmsg")}}
 setInterval(function(){if(ABA=="tg"&&document.visibilityState=="visible")carregar()},60000);
+var PCOLD={};
+function pcLinha(c,o){var id="pc_"+o+"_"+c.k,h='<div class=fr data-b="'+esc((c.r+" "+c.k+" "+(c.d||"")).toLowerCase())+'" style="margin:8px 0">';
+ if(c.t=="bool")return h+'<label style="display:block;padding:4px 0"><input type=checkbox class=pcv data-k="'+esc(c.k)+'" data-o="'+o+'" id="'+id+'"'+(c.v?' checked':'')+'> '+esc(c.r)+'</label></div>';
+ h+='<div class=s style="margin-bottom:3px">'+esc(c.r)+'</div>';
+ if(c.t=="nav")return h+'<select class=pcv data-k="'+esc(c.k)+'" data-o="'+o+'" id="'+id+'" style="width:100%;'+TGIS+'">'+(((R.cfg_pc||{}).nav_opcoes)||[]).map(function(n){return '<option'+(n==c.v?' selected':'')+'>'+esc(n)+'</option>'}).join("")+'</select></div>';
+ h+='<div style="display:flex;gap:6px"><input class=pcv data-k="'+esc(c.k)+'" data-o="'+o+'" id="'+id+'"'+(c.s?' type=password':'')+' value="'+esc(c.v)+'" placeholder="'+esc(c.d||"")+'" style="flex:1;min-width:0;'+TGIS+'">';
+ if(c.s)h+='<button class=pcver data-i="'+id+'" style="background:#1d3566;color:#e8efff;border:0;border-radius:8px;padding:7px 9px;flex:none">👁</button>';
+ h+='<button class=pccop data-i="'+id+'" style="background:#1d3566;color:#e8efff;border:0;border-radius:8px;padding:7px 9px;flex:none">📋</button></div></div>';return h}
+function pcCfgHtml(){var C=R.cfg_pc||{};
+ if(!C.secoes)return '<div class=c style="margin:12px 0"><b style="font-size:17px">🛠️ Configurações do programa</b><div class=s style="margin-top:6px">O PC ainda não mandou as configurações desta empresa. Deixe o programa aberto e volte em 1 minuto.</div></div>';
+ PCOLD={};var h='<div class=c style="margin:12px 0 0"><b style="font-size:17px">🛠️ Configurações do programa — '+esc(C.empresa)+'</b><div class=s style="margin-top:4px">Troque a empresa no topo para ver as de outra. 👁 mostra, 📋 copia.</div></div>';
+ function sec(L,o){L.forEach(function(S){h+='<div class=c style="margin:10px 0"><b style="font-size:16px;color:#5fa8ff">'+esc(S.titulo)+'</b>';S.campos.forEach(function(c){PCOLD[o+"|"+c.k]=c.v;h+=pcLinha(c,o)});h+='</div>'})}
+ sec(C.secoes||[],"e");sec(C.geral||[],"g");
+ h+='<button id=pcsalvar style="width:100%;background:#1f8f4e;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600">Salvar configurações no PC</button><div class=s id=pcmsg style="text-align:center;margin-top:8px">'+(C.atualizado?'Configuração do PC de '+esc(C.atualizado):'')+'</div>';
+ return h}
+function pcLigar(){document.querySelectorAll("#out .pcver").forEach(function(b){b.onclick=function(){var e=$(b.dataset.i);e.type=e.type=="password"?"text":"password"}});
+ document.querySelectorAll("#out .pccop").forEach(function(b){b.onclick=function(){var v=$(b.dataset.i).value;try{navigator.clipboard.writeText(v).then(function(){b.textContent="✓";setTimeout(function(){b.textContent="📋"},1500)})}catch(e){}}});
+ if(!$("pcsalvar"))return;
+ $("pcsalvar").onclick=function(){var out={empresa:(R.cfg_pc||{}).empresa,valores:{},geral:{}},n=0;
+  document.querySelectorAll("#out .pcv").forEach(function(x){var v=x.type=="checkbox"?x.checked:x.value.trim(),k=x.dataset.o+"|"+x.dataset.k;if(String(PCOLD[k])!==String(v)){(x.dataset.o=="g"?out.geral:out.valores)[x.dataset.k]=v;n++}});
+  if(!n){$("pcmsg").textContent="Nada mudou.";return}
+  var b=this;b.disabled=true;$("pcmsg").textContent="Enviando…";
+  google.script.run.withSuccessHandler(function(r){b.disabled=false;$("pcmsg").textContent=r.msg||r.erro}).withFailureHandler(function(x){b.disabled=false;$("pcmsg").textContent="Erro: "+x.message}).pedirCfgPc(TK,JSON.stringify(out))}}
+function buscaHtml(){return '<div style="position:sticky;top:0;z-index:5;background:#0a1324;padding:6px 0"><input id=busca type=search placeholder="🔍 Buscar nas configurações (ex.: shopee, token, telegram)" style="width:100%;box-sizing:border-box;'+TGIS+';padding:10px;font-size:15px"><div class=s id=buscan style="margin-top:3px"></div></div>'}
+function buscar(){var q=($("busca").value||"").toLowerCase().trim(),tot=0;
+ document.querySelectorAll("#out .c").forEach(function(c){var rows=c.querySelectorAll(".fr,label,.tgl"),tit=(c.querySelector("b")||{}).textContent||"";
+  if(!q){c.style.display="";rows.forEach(function(r){r.style.display=""});return}
+  var noTit=tit.toLowerCase().indexOf(q)>=0,vis=0;
+  rows.forEach(function(r){var t=(r.dataset.b||"")+" "+r.textContent.toLowerCase()+" "+[].map.call(r.querySelectorAll("input"),function(i){return i.type=="password"?"":(i.value||"").toLowerCase()}).join(" ");var ok=noTit||t.indexOf(q)>=0;r.style.display=ok?"":"none";if(ok)vis++});
+  var tudo=c.textContent.toLowerCase().indexOf(q)>=0;var mostra=vis>0||noTit||(!rows.length&&tudo);c.style.display=mostra?"":"none";if(mostra)tot++});
+ $("buscan").textContent=q?(tot?tot+" bloco(s) com “"+q+"”":"Nada encontrado."):""}
+function cfgMontar(rest){var q=$("busca")?$("busca").value:"";$("out").innerHTML=buscaHtml()+tgCfgHtml()+pcCfgHtml()+rest;tgLigar();pcLigar();$("busca").value=q;$("busca").oninput=buscar;if(q)buscar()}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
-function configuracoes(){var Z=R.zap_cfg||{};if(!Z.destinos){$("out").innerHTML=tgCfgHtml()+"<div id=msg>O PC ainda não mandou as configurações do WhatsApp. Deixe o programa aberto no PC e volte aqui em 1 minuto.</div>";tgLigar();return}
+function configuracoes(){var Z=R.zap_cfg||{};if(!Z.destinos){cfgMontar("<div id=msg>O PC ainda não mandou as configurações do WhatsApp. Deixe o programa aberto no PC e volte aqui em 1 minuto.</div>");return}
  var D=Z.destinos||[],E=Z.empresas||{},h="";
  function caixas(k,marc){marc=marc||[];if(!D.length)return "<div class=s style=margin-top:4px>Nenhum número ou grupo. Cadastre no programa do PC (aba WhatsApp).</div>";return D.map(function(d){return "<label style=\"display:block;padding:7px 0\"><input type=checkbox data-k=\""+esc(k)+"\" value=\""+esc(d.id)+"\""+(marc.indexOf(d.id)>=0?" checked":"")+"> "+(d.grupo?"👥 ":"📱 ")+esc(d.nome)+"</label>"}).join("")}
  h+="<div class=c style=margin:12px 0><span class=s>WhatsApp do PC</span><b style=\"font-size:17px;color:"+(Z.conectado?"#4ade80":"#f5c451")+"\">"+(Z.conectado?"✅ Conectado":"⚠️ Desconectado")+"</b><span class=s>"+esc([Z.numero,Z.apelido].filter(Boolean).join(" • "))+"</span></div>";
@@ -167,7 +200,7 @@ function configuracoes(){var Z=R.zap_cfg||{};if(!Z.destinos){$("out").innerHTML=
  Object.keys(E).forEach(function(n){h+="<div class=c style=margin:12px 0><b style=font-size:17px>"+esc(n)+(E[n].ativo===false?" <span class=s>(desligada)</span>":"")+"</b><div class=s style=margin-top:10px>Resumo do dia vai para</div>"+caixas(n+"|resumo",E[n].resumo)+"<div class=s style=margin-top:10px>Avisos de vendas vão para</div>"+caixas(n+"|avisos",E[n].avisos)+"</div>"});
  h+="<div class=c style=margin:12px 0><b style=font-size:17px>Números do IACycle</b><label style=\"display:block;padding:9px 0\"><input type=checkbox id=cvig"+(Z.vigia?" checked":"")+"> Vigiar os WhatsApp (avisa quando um cai)</label><span class=s>Conferir a cada</span> <input id=cint type=number min=1 value=\""+esc(Z.intervalo||5)+"\" style=\"width:60px;background:#0a1324;color:#e8efff;border:1px solid #2a4680;border-radius:8px;padding:6px\"> <span class=s>min</span><div class=s style=margin-top:10px>Aviso de número caído vai para</div>"+caixas("|iac",Z.iac)+"</div>";
  h+="<button id=csalvar style=\"width:100%;background:#1f8f4e;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600\">Salvar no PC</button><div class=s id=cmsg style=\"text-align:center;margin-top:8px\">"+(Z.atualizado?"Configuração do PC de "+esc(Z.atualizado):"")+"</div>";
- $("out").innerHTML=tgCfgHtml()+'<div class=c style="margin:12px 0 0"><b style="font-size:17px">💬 WhatsApp</b></div>'+h;$("csalvar").onclick=salvarCfg;tgLigar()}
+ cfgMontar('<div class=c style="margin:12px 0 0"><b style="font-size:17px">💬 WhatsApp</b></div>'+h);$("csalvar").onclick=salvarCfg}
 function salvarCfg(){var b=$("csalvar"),out={empresas:{},iac:[],vigia:$("cvig").checked,intervalo:Number($("cint").value)||5};
  Object.keys((R.zap_cfg||{}).empresas||{}).forEach(function(n){out.empresas[n]={resumo:[],avisos:[]}});
  document.querySelectorAll("#out input[type=checkbox][data-k]").forEach(function(x){if(!x.checked)return;var k=x.dataset.k,i=k.lastIndexOf("|"),n=k.slice(0,i),t=k.slice(i+1);if(t=="iac")out.iac.push(x.value);else if(out.empresas[n])out.empresas[n][t].push(x.value)});

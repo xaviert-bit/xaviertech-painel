@@ -1,5 +1,5 @@
 // Deixa o app instalável e abre a tela mesmo sem internet (os dados sempre vêm ao vivo da planilha).
-const CACHE = 'xt-painel-v11';
+const CACHE = 'xt-painel-v12';
 const ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

@@ -111,6 +111,7 @@ function telegram(){var T=R.telegram||{};if(!T.grupos){$("out").innerHTML='<div 
  var cor,tit,big;
  if(!T.autorizado){cor="#8a6d1f";tit="Conta do Telegram desconectada";big="Entre pela ⚙️"}
  else if(T.ativo===false){cor="#40557d";tit="Monitor desligado";big="Ligue pela ⚙️"}
+ else if(T.pausa_agora){cor="#40557d";tit="🌙 Pausa da madrugada (não avisa)";big="até "+esc(T.pausa_fim)}
  else if(par){cor="#b4232f";tit="Grupos parados";big=par+" de "+L.length}
  else{cor="#1f8f4e";tit="Todos postando";big=L.length+" grupo"+(L.length==1?"":"s")}
  var h='<div class=t style="background:'+cor+'"><span>'+tit+'</span><b>'+big+'</b><span style="font-size:14px;font-weight:600">🕒 Última verificação: '+esc(T.checado||"—")+'</span></div>';
@@ -140,6 +141,7 @@ function tgCfgHtml(){var T=R.telegram||{};
  h+='<div class=c style="margin:12px 0"><b style="font-size:17px">Grupos monitorados</b><div class=s style="margin-top:4px">Ligado • nome igual ao do Telegram • limite em minutos (180 = 3 horas)</div><div id=tggr>'+T.grupos.map(tgLinha).join("")+'</div>';
  h+='<div style="display:flex;gap:6px;margin-top:6px"><button id=tgadd style="background:#1d3566;color:#e8efff;border:0;border-radius:10px;padding:8px 12px;font-size:13px;flex:none">+ Adicionar</button><select id=tgsel style="flex:1;min-width:0;'+TGIS+'"><option value="">Escolher dos meus chats…</option>'+(T.dialogos||[]).map(function(n){return '<option>'+esc(n)+'</option>'}).join("")+'</select></div>';
  h+='<div style="margin-top:12px"><span class=s>Repetir o aviso a cada</span> <input id=tgrep type=number min=0 value="'+esc(T.repetir_min==null?30:T.repetir_min)+'" style="width:60px;'+TGIS+'"> <span class=s>min (0 = não repete)</span></div>';
+ h+='<div style="margin-top:12px"><label style="display:block;padding:4px 0"><input type=checkbox id=tgpa'+(T.pausa_ativa?' checked':'')+'> 🌙 Não vigiar de madrugada</label><span class=s>das</span> <input id=tgpi type=time value="'+esc(T.pausa_ini||"02:00")+'" style="'+TGIS+'"> <span class=s>até</span> <input id=tgpf type=time value="'+esc(T.pausa_fim||"07:30")+'" style="'+TGIS+'"><div class=s style="margin-top:3px">Depois da pausa, o limite conta a partir do fim dela.</div></div>';
  var EA=T.empresas_aviso||[T.empresa_aviso],WP=T.wa_por_empresa||{};
  h+='<div style="margin-top:10px"><span class=s>Avisar as empresas (celular/ntfy de cada uma e, no WhatsApp, os números/grupos de avisos de vendas de cada uma)</span>'+(T.empresas||[]).map(function(n){return '<label style="display:block;padding:7px 0"><input type=checkbox class=tge value="'+esc(n)+'"'+(EA.indexOf(n)>=0?' checked':'')+'> '+esc(n)+' <span class=s>('+(WP[n]||0)+' no WhatsApp)</span></label>'}).join("")+'</div>';
  h+='<label style="display:block;padding:9px 0 2px"><input type=checkbox id=tgvol'+(T.avisar_voltou!==false?' checked':'')+'> Avisar quando voltar a postar</label><label style="display:block;padding:7px 0"><input type=checkbox id=tgwa'+(T.whatsapp?' checked':'')+'> Mandar também no WhatsApp (destinos das empresas marcadas)</label>';
@@ -154,7 +156,7 @@ function tgLigar(){if(!$("tgsalvar"))return;
  $("tgsalvar").onclick=function(){var gs=[],erro="";
   document.querySelectorAll("#tggr .tgl").forEach(function(l){var n=l.querySelector(".tgn").value.trim(),m=parseInt(l.querySelector(".tgm").value,10);if(!n)return;if(!(m>=1)){erro="Limite inválido em "+n;return}gs.push({nome:n,limite_min:m,ativo:l.querySelector(".tga").checked})});
   if(erro){$("tgcmsg").textContent=erro;return}
-  tgPedir({grupos:gs,ativo:$("tgat").checked,repetir_min:Math.max(0,parseInt($("tgrep").value,10)||0),empresas_aviso:[].slice.call(document.querySelectorAll("#out .tge:checked")).map(function(x){return x.value}),avisar_voltou:$("tgvol").checked,whatsapp:$("tgwa").checked},this,"tgcmsg")};
+  tgPedir({grupos:gs,ativo:$("tgat").checked,repetir_min:Math.max(0,parseInt($("tgrep").value,10)||0),empresas_aviso:[].slice.call(document.querySelectorAll("#out .tge:checked")).map(function(x){return x.value}),avisar_voltou:$("tgvol").checked,whatsapp:$("tgwa").checked,pausa_ativa:$("tgpa").checked,pausa_ini:$("tgpi").value,pausa_fim:$("tgpf").value},this,"tgcmsg")};
  if($("tgsair"))$("tgsair").onclick=function(){if(confirm("Desconectar a conta do Telegram do monitor?"))tgPedir({login:{passo:"sair"}},this,"tglmsg")};
  if($("tgcod"))$("tgcod").onclick=function(){tgPedir({login:{passo:"codigo",api_id:$("tgid").value.trim(),api_hash:$("tghash").value.trim(),telefone:$("tgtel").value.trim()}},this,"tglmsg")};
  if($("tgent"))$("tgent").onclick=function(){if(!$("tgc").value.trim()&&!$("tgs").value){$("tglmsg").textContent="Digite o código.";return}tgPedir({login:{passo:"entrar",codigo:$("tgc").value.trim(),senha:$("tgs").value}},this,"tglmsg")}}

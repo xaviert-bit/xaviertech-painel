@@ -232,7 +232,7 @@ function resultados(){var Rc=soma("Receita"),C=soma("Custo"),L=Rc-C;
  $("out").innerHTML=h+"</table></div>"}
 function investimentos(){var Rc=soma("Receita"),M=soma("Meta"),T=soma("Telegram"),C=soma("Custo"),L=Rc-C,imp=(Number(R.imposto)||0)/100,LI=Rc-Rc*imp-C;
  var h="<div class=t><span class=s style=color:#dbe8ff>INVESTIDO NO PERÍODO</span><b>"+brl(C)+"</b><span style=color:#dbe8ff;font-size:13px>Meta Ads "+brl(M)+" • Telegram Ads "+brl(T)+"</span></div><div class=g>";
- [["Receita",brl(Rc)],["Lucro",brl(L)],["ROI",C?pct(L/C):"—"],["ROAS",C?num2(Rc/C):"—"],["Margem líquida",Rc?pct(L/Rc):"—"],["Lucro tirando imposto ("+num2(imp*100)+"%)",brl(LI)]].forEach(function(x){h+="<div class=c><span class=s>"+x[0]+"</span><b>"+x[1]+"</b></div>"});
+ [["Receita",brl(Rc)],["Lucro",brl(L)],["ROI",C?pct(L/C):"—"],["ROAS",C?num2(Rc/C):"—"],["Margem líquida",Rc?pct(L/Rc):"—"]].concat(R.sem_imposto?[]:[["Lucro tirando imposto ("+num2(imp*100)+"%)",brl(LI)]]).forEach(function(x){h+="<div class=c><span class=s>"+x[0]+"</span><b>"+x[1]+"</b></div>"});
  h+="</div>";var dias=R.linhas.filter(function(l){return l.Custo||l.Receita}).reverse();
  h+="<div class=c><span class=s>POR DIA</span><table><tr><th>Dia</th><th>Meta</th><th>Telegram</th><th>Lucro</th><th>ROI</th></tr>";
  dias.forEach(function(l){var lc=l.Receita-l.Custo;h+="<tr><td>"+l.data.slice(0,5)+"</td><td>"+brl(l.Meta)+"</td><td>"+brl(l.Telegram)+"</td><td class="+(lc<0?"neg":"pos")+">"+brl(lc)+"</td><td>"+(l.Custo?pct(lc/l.Custo):"—")+"</td></tr>"});
@@ -277,7 +277,7 @@ function zapTexto(D){var S=function(k){return D.linhas.reduce(function(t,l){retu
  var pe=(D.de==D.ate?br(D.de).slice(0,5):br(D.de).slice(0,5)+" a "+br(D.ate).slice(0,5));
  var ms=D.receber||{},ch=Object.keys(ms).sort(),hj=iso(new Date()).slice(0,7),k=ch.filter(function(x){return x>hj})[0]||ch[ch.length-1],rc=k?ms[k]:null;
  return (D.empresa?"🏢 *"+D.empresa+"*\n":"")+"📊 Relatório Resumido — "+pe+"\n\n🛍️ Vendas: "+brl(Rc)+"\n"+zPlat(D)+zOntem(D)+"💰 Investimento: "+brl(C)+"\n(Meta "+brl(M)+" · Telegram "+brl(T)+")\n"
-  +(rc?"🗓️ A receber "+rc.mes+": "+brl(rc.total)+"\n":"")+"✅ Lucro estimado: "+brl(L)+"\n🧾 Lucro tirando imposto ("+num2(Number(D.imposto)||0).replace(",00","")+"%): "+brl(Rc-Rc*(Number(D.imposto)||0)/100-C)+"\n🔄 ROAS: "+(C?num2(Rc/C)+"x":"—")+"\n📈 ROI: "+(C?(L>=0?"+":"")+Math.round(L/C*100)+"%":"—")}
+  +(rc?"🗓️ A receber "+rc.mes+": "+brl(rc.total)+"\n":"")+"✅ Lucro estimado: "+brl(L)+"\n"+(D.sem_imposto?"":"🧾 Lucro tirando imposto ("+num2(Number(D.imposto)||0).replace(",00","")+"%): "+brl(Rc-Rc*(Number(D.imposto)||0)/100-C)+"\n")+"🔄 ROAS: "+(C?num2(Rc/C)+"x":"—")+"\n📈 ROI: "+(C?(L>=0?"+":"")+Math.round(L/C*100)+"%":"—")}
 function zok(b){return function(r){b.disabled=false;$("updmsg").textContent=r.msg||r.erro;if(r.ok)$("zpan").style.display="none"}}
 $("bzap").onclick=function(){var p=$("zpan");if(p.style.display=="none"){$("zde").value=$("de").value;$("zate").value=$("ate").value;
  document.querySelectorAll("#zper button").forEach(function(y){y.className=""});zDestinos();zCon();zOntemIni();p.style.display=""}else p.style.display="none"};

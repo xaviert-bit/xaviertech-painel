@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
 body{margin:0;background:#0a1324;color:#e8efff;font-family:-apple-system,Segoe UI,Roboto,sans-serif}
 .w{max-width:560px;margin:auto;padding:12px 16px 40px}h1{font-size:20px;margin:6px 0 2px}.s{color:#8ea6cc;font-size:13px}
-.tabs{display:flex;gap:6px;margin:8px 0 4px}.tabs button{flex:1;min-width:0;background:#13264a;color:#8ea6cc;border:0;border-radius:12px;padding:10px 2px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:6px;margin:8px 0 4px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:1 0 auto;min-width:0;padding:10px 9px!important;background:#13264a;color:#8ea6cc;border:0;border-radius:12px;padding:10px 2px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tabs button.on{background:#2f80ed;color:#fff}
 .f{background:#13264a;border-radius:14px;padding:12px;margin:12px 0}.f input,.f select{background:#0a1324;color:#e8efff;border:1px solid #2a4680;border-radius:8px;padding:7px;font-size:14px;color-scheme:dark}
 .f input{width:42%}.f select{width:100%}
@@ -19,7 +19,7 @@ th{color:#8ea6cc;font-weight:600}tr{border-bottom:1px solid #18305c}.pos{color:#
 </style></head><body><div class="w">
 <div id="ehead" style="display:none;justify-content:center;margin:6px 0 4px"><img id="elogo" alt="" style="width:60px;height:60px;border-radius:50%;object-fit:cover"></div>
 <select id="emp" style="display:none;width:100%;margin:2px 0 6px;background:#13264a;color:#e8efff;border:1px solid #2a4680;border-radius:12px;padding:10px;font-size:15px;font-weight:600;color-scheme:dark"></select>
-<div class="tabs"><button data-t="res" class="on">Resultados</button><button data-t="rec">A receber</button><button data-t="inv">Investimentos</button><button data-t="met">Metas</button><button data-t="num">Números</button><button data-t="cfg" title="Configurações do WhatsApp" style="flex:0 0 42px">⚙️</button></div>
+<div class="tabs"><button data-t="res" class="on">Resultados</button><button data-t="rec">A receber</button><button data-t="inv">Investimentos</button><button data-t="met">Metas</button><button data-t="num">Números</button><button data-t="tg">Telegram</button><button data-t="cfg" title="Configurações" style="flex:0 0 42px">⚙️</button></div>
 <div style="display:flex;gap:6px;margin:6px 0 2px"><button id="bupd1" style="flex:1;min-width:0;background:#2f80ed;color:#fff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">⟳ Só esta empresa</button><button id="bupd" style="flex:1;min-width:0;background:#1d3566;color:#e8efff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">⟳ Todas as empresas</button></div><button id="bzap" style="width:100%;margin:6px 0 2px;background:#1f8f4e;color:#fff;border:0;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600">📲 Resumo no WhatsApp</button><div class="f" id="zpan" style="display:none"><span class="s">Empresas</span><div class="zb" id="zemp"><button data-z="esta" class="on">Esta empresa</button><button data-z="todas" id="zT">Todas (uma mensagem cada)</button></div><div class="s" style="margin-top:10px">Período do resumo</div><input type="date" id="zde"> até <input type="date" id="zate"><div class="zb" id="zper"><button data-p="hoje">Hoje</button><button data-p="ontem">Ontem</button><button data-p="7">7 dias</button><button data-p="mes">Mês</button><button data-p="mesant">Mês passado</button></div><label class="s" style="display:block;margin-top:10px"><input type="checkbox" id="zontem" style="width:auto;margin-right:8px">Mostrar também a receita de ontem (em período de vários dias, ex.: mês)</label><label class="s" style="display:block;margin-top:6px"><input type="checkbox" id="zplat" style="width:auto;margin-right:8px">Separar a receita por plataforma (🟡 ML, 🟠 Shopee, 🟧 Amazon, 🔴 AliExpress, 🔵 Magalu, 🩷 Awin, 🟥 YouTube)</label><div class="s" style="margin-top:10px">Enviar para</div><div id="zdest" style="margin-top:4px"></div><button id="zenv" style="width:100%;margin-top:12px;background:#1f8f4e;color:#fff;border:0;border-radius:12px;padding:11px;font-size:14px;font-weight:600">Enviar no WhatsApp</button><div id="zcon" style="margin-top:14px;border-top:1px solid #2a4680;padding-top:10px"></div></div><div class="s" id="updmsg" style="text-align:center"></div>
 <h1 id="tit">Resultados</h1><div class="s" id="sub">Carregando…</div>
 <div class="f" id="fper"><span class="s">Período</span><br><input type="date" id="de"> até <input type="date" id="ate">
@@ -52,7 +52,8 @@ Object.defineProperty(window.google.script,"run",{get:function(){var s=null,f=nu
  pedirZap:function(tk,t,todas,de,ate,dest){chamar({api:"zap",token:tk,texto:t,todas:todas||"",de:de||"",ate:ate||"",destinos:dest||"eu"},s,f)},
  pedirConexao:function(tk,modo,num){chamar({api:"conectar",token:tk,modo:modo,numero:num||""},s,f)},
  lerConexao:function(tk){chamar({api:"conexao",token:tk},s,f)},
- pedirZapCfg:function(tk,d){chamar({api:"zapcfg",token:tk,dados:d},s,f)}};return o}});
+ pedirZapCfg:function(tk,d){chamar({api:"zapcfg",token:tk,dados:d},s,f)},
+ pedirTgCfg:function(tk,d){chamar({api:"tgcfg",token:tk,dados:d},s,f)}};return o}});
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
 </script>
 <script>
@@ -84,19 +85,81 @@ function aplicarTema(t){if(!TM[t])t="Azul";var st=document.querySelector("style"
 new MutationObserver(function(ms){if(TA==="Azul")return;ms.forEach(function(m){if(m.type==="attributes")pint(m.target);else m.addedNodes.forEach(pint)})}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["style"]});
 function logoEmp(){var h=$("ehead");if(!h)return;if(R&&R.logo){$("elogo").src="data:image/png;base64,"+R.logo;h.style.display="flex"}else h.style.display="none"}
 function mostrar(){if(!R)return;try{aplicarTema(R.tema||"Azul");logoEmp()}catch(e){}empresas();if(!R.ok){$("out").innerHTML="<div id=msg>"+R.erro+"</div>";return}
- $("fper").style.display=(ABA=="rec"||ABA=="met"||ABA=="num"||ABA=="cfg")?"none":"";$("fmes").style.display=ABA=="rec"?"":"none";
+ $("fper").style.display=(ABA=="rec"||ABA=="met"||ABA=="num"||ABA=="cfg"||ABA=="tg")?"none":"";$("fmes").style.display=ABA=="rec"?"":"none";
  var per=(R.de==R.ate?br(R.de):br(R.de)+" a "+br(R.ate));
- $("tit").textContent={res:"Resultados",rec:"Comissões a receber",inv:"Investimentos",met:"Metas e bônus",num:"Números conectados",cfg:"Configurações do WhatsApp"}[ABA];
- $("sub").textContent=(ABA=="rec"||ABA=="met"||ABA=="num"||ABA=="cfg"?"":per+" • ")+"atualizado "+R.agora;
- pedidoTxt();if(ABA=="res")resultados();else if(ABA=="inv")investimentos();else if(ABA=="met")metas();else if(ABA=="num")numeros();else if(ABA=="cfg")configuracoes();else receber()}
+ $("tit").textContent={res:"Resultados",rec:"Comissões a receber",inv:"Investimentos",met:"Metas e bônus",num:"Números conectados",tg:"Monitor do Telegram",cfg:"Configurações"}[ABA];
+ $("sub").textContent=(ABA=="rec"||ABA=="met"||ABA=="num"||ABA=="cfg"||ABA=="tg"?"":per+" • ")+"atualizado "+R.agora;
+ pedidoTxt();if(ABA=="res")resultados();else if(ABA=="inv")investimentos();else if(ABA=="met")metas();else if(ABA=="num")numeros();else if(ABA=="tg")telegram();else if(ABA=="cfg")configuracoes();else receber()}
 function numeros(){var A=R.ativos||{},L=(A.itens||[]).filter(function(i){return i.tipo=="WhatsApp"});if(!L.length){$("out").innerHTML="<div id=msg>Ainda sem leitura dos números desta empresa. No programa do PC, escolha esta empresa › Números, coloque o login do IACycle dela e ligue o vigia.</div>";return}
  var fora=L.filter(function(i){return i.status==4||i.status==5}),on=L.filter(function(i){return i.status==3});
  var h="<div class=t style=\"background:"+(fora.length?"#b4232f":"#1f8f4e")+"\"><span>"+(fora.length?"Fora do ar":"Tudo online")+"</span><b>"+(fora.length?fora.length+" de "+L.length:on.length+" conectados")+"</b><span style=font-size:14px;font-weight:600>🕒 Última verificação: "+esc(A.checado||"—")+(A.situacao=="login"?" • o IACycle pediu login no PC":"")+"</span></div>";
  L.forEach(function(i){var ruim=i.status==4||i.status==5,c=i.status==3?"#4ade80":ruim?"#f87171":"#8ea6cc",sub=[i.tipo,i.fone||i.usuario,i.conta].filter(Boolean);if(ruim&&i.caiu)sub.push("caiu "+i.caiu);
   h+="<div class=c style=\"margin:8px 0;display:flex;align-items:center;gap:10px\"><span class=d style=\"background:"+c+";width:12px;height:12px;flex:none\"></span><div style=\"flex:1;min-width:0\"><div style=font-weight:600>"+esc(i.nome)+"</div><div class=s>"+esc(sub.join(" • "))+"</div></div><span style=\"color:"+c+";font-size:13px;font-weight:600\">"+esc(i.status_txt)+"</span></div>"});
  $("out").innerHTML=h}
+var TGIS='background:#0a1324;color:#e8efff;border:1px solid #2a4680;border-radius:8px;padding:7px;font-size:14px;color-scheme:dark';
+var TGNL=String.fromCharCode(10);
+function abrirAba(t){ABA=t;document.querySelectorAll(".tabs button").forEach(function(x){x.className=x.dataset.t==t?"on":""});mostrar()}
+function tgMin(isoS){return Math.max(0,Math.round((Date.now()-new Date(isoS).getTime())/60000))}
+function tgDur(m){m=Math.round(Number(m)||0);if(m<60)return m+" min";var r=m%60;return Math.floor(m/60)+"h"+(r?("0"+r).slice(-2):"")}
+function tgHora(isoS){if(!isoS)return "—";var d=new Date(isoS),h=new Date(),t=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);return d.toDateString()==h.toDateString()?t:("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+" "+t}
+function tgRuim(s){s=String(s||"");return s.indexOf("⚠")==0||s.indexOf("❓")==0||s.indexOf("✖")==0}
+function tgPedir(d,b,msg){if(b)b.disabled=true;$(msg).textContent="Enviando…";
+ google.script.run.withSuccessHandler(function(r){if(b)b.disabled=false;$(msg).textContent=r.msg||r.erro}).withFailureHandler(function(x){if(b)b.disabled=false;$(msg).textContent="Erro: "+x.message}).pedirTgCfg(TK,JSON.stringify(d))}
+function telegram(){var T=R.telegram||{};if(!T.grupos){$("out").innerHTML='<div id=msg>O PC ainda não mandou o monitor do Telegram. Deixe o programa aberto no PC e volte aqui em 1 minuto.</div>';return}
+ var L=T.grupos.filter(function(g){return g.ativo!==false}),par=L.filter(function(g){return tgRuim(g.situacao)}).length;
+ var cor,tit,big;
+ if(!T.autorizado){cor="#8a6d1f";tit="Conta do Telegram desconectada";big="Entre pela ⚙️"}
+ else if(T.ativo===false){cor="#40557d";tit="Monitor desligado";big="Ligue pela ⚙️"}
+ else if(par){cor="#b4232f";tit="Grupos parados";big=par+" de "+L.length}
+ else{cor="#1f8f4e";tit="Todos postando";big=L.length+" grupo"+(L.length==1?"":"s")}
+ var h='<div class=t style="background:'+cor+'"><span>'+tit+'</span><b>'+big+'</b><span style="font-size:14px;font-weight:600">🕒 Última verificação: '+esc(T.checado||"—")+'</span></div>';
+ L.forEach(function(g){var ruim=tgRuim(g.situacao),ok=String(g.situacao||"").indexOf("✅")==0,c=ok?"#4ade80":ruim?"#f87171":"#8ea6cc";
+  var sub="última "+tgHora(g.ultimo)+(g.ultimo?" (há "+tgDur(tgMin(g.ultimo))+")":"")+" • limite "+tgDur(g.limite_min);
+  h+='<div class=c style="margin:8px 0;display:flex;align-items:center;gap:10px"><span class=d style="background:'+c+';width:12px;height:12px;flex:none"></span><div style="flex:1;min-width:0"><div style="font-weight:600">'+esc(g.nome)+'</div><div class=s>'+esc(sub)+'</div></div><span style="color:'+c+';font-size:13px;font-weight:600;text-align:right">'+esc(g.situacao||"")+'</span></div>'});
+ h+='<div style="display:flex;gap:6px;margin:12px 0 4px"><button id=tgconf style="flex:1;background:#2f80ed;color:#fff;border:0;border-radius:12px;padding:11px 4px;font-size:14px;font-weight:600">⟳ Conferir agora</button><button id=tgcfgb style="flex:1;background:#1d3566;color:#e8efff;border:0;border-radius:12px;padding:11px 4px;font-size:14px;font-weight:600">⚙️ Configurar</button></div><div class=s id=tgmsg style="text-align:center"></div>';
+ h+='<div class=c style="margin:12px 0"><span class=s>Registro (logs) do PC'+(T.enviado?' • enviado '+esc(T.enviado):'')+'</span><div style="font-family:monospace;font-size:11px;white-space:pre-wrap;margin-top:6px;color:#c9d7f2;max-height:340px;overflow:auto">'+esc((T.logs||[]).slice().reverse().join(TGNL)||"Nada ainda.")+'</div></div>';
+ $("out").innerHTML=h;
+ $("tgconf").onclick=function(){tgPedir({conferir:true},this,"tgmsg")};$("tgcfgb").onclick=function(){abrirAba("cfg")}}
+function tgLinha(g){return '<div class=tgl style="display:flex;gap:6px;align-items:center;margin:7px 0"><input type=checkbox class=tga'+(g.ativo!==false?' checked':'')+' style="width:20px;height:20px;flex:none"><input class=tgn value="'+esc(g.nome||"")+'" placeholder="Nome do grupo" style="flex:1;min-width:0;'+TGIS+'"><input class=tgm type=number min=1 value="'+esc(g.limite_min||10)+'" style="width:62px;'+TGIS+'"><button class=tgx style="background:#1d3566;color:#e8efff;border:0;border-radius:8px;padding:7px 9px">🗑</button></div>'}
+function tgCfgHtml(){var T=R.telegram||{};
+ var h='<div class=c style="margin:12px 0"><b style="font-size:17px">📡 Monitor do Telegram</b>';
+ if(!T.grupos)return h+'<div class=s style="margin-top:6px">O PC ainda não mandou o monitor do Telegram. Deixe o programa aberto e volte em 1 minuto.</div></div>';
+ h+='<label style="display:block;padding:9px 0"><input type=checkbox id=tgat'+(T.ativo!==false?' checked':'')+'> Monitor ligado</label>';
+ if(T.autorizado){h+='<div style="margin:2px 0 6px">✅ Conta conectada: '+esc(T.conta)+'</div><button id=tgsair style="background:#1d3566;color:#e8efff;border:0;border-radius:10px;padding:8px 12px;font-size:13px">Sair da conta</button>'}
+ else{h+='<div class=s style="margin:2px 0 8px">Conta do Telegram: pegue o api_id e o api_hash em my.telegram.org › API development tools. Depois toque em Enviar código e digite o código que chegar no app do Telegram.</div>'
+  +'<input id=tgid placeholder="api_id" value="'+esc(T.api_id||"")+'" style="width:100%;box-sizing:border-box;margin:3px 0;'+TGIS+'">'
+  +'<input id=tghash type=password placeholder="'+(T.tem_hash?'api_hash (já salvo no PC)':'api_hash')+'" style="width:100%;box-sizing:border-box;margin:3px 0;'+TGIS+'">'
+  +'<input id=tgtel placeholder="Seu número com DDD" value="'+esc(T.telefone||"")+'" style="width:100%;box-sizing:border-box;margin:3px 0;'+TGIS+'">'
+  +'<button id=tgcod style="width:100%;margin:6px 0;background:#2f80ed;color:#fff;border:0;border-radius:10px;padding:10px;font-size:14px;font-weight:600">Enviar código</button>'
+  +'<input id=tgc placeholder="Código que chegou no Telegram" inputmode=numeric style="width:100%;box-sizing:border-box;margin:3px 0;'+TGIS+'">'
+  +'<input id=tgs type=password placeholder="Senha de 2 etapas (se tiver)" style="width:100%;box-sizing:border-box;margin:3px 0;'+TGIS+'">'
+  +'<button id=tgent style="width:100%;margin:6px 0;background:#2f80ed;color:#fff;border:0;border-radius:10px;padding:10px;font-size:14px;font-weight:600">Entrar</button>'
+  +'<div class=s style="color:#f5c451">'+esc(T.msg_login||"")+'</div>'}
+ h+='<div class=s id=tglmsg style="margin-top:4px"></div></div>';
+ h+='<div class=c style="margin:12px 0"><b style="font-size:17px">Grupos monitorados</b><div class=s style="margin-top:4px">Ligado • nome igual ao do Telegram • limite em minutos (180 = 3 horas)</div><div id=tggr>'+T.grupos.map(tgLinha).join("")+'</div>';
+ h+='<div style="display:flex;gap:6px;margin-top:6px"><button id=tgadd style="background:#1d3566;color:#e8efff;border:0;border-radius:10px;padding:8px 12px;font-size:13px;flex:none">+ Adicionar</button><select id=tgsel style="flex:1;min-width:0;'+TGIS+'"><option value="">Escolher dos meus chats…</option>'+(T.dialogos||[]).map(function(n){return '<option>'+esc(n)+'</option>'}).join("")+'</select></div>';
+ h+='<div style="margin-top:12px"><span class=s>Repetir o aviso a cada</span> <input id=tgrep type=number min=0 value="'+esc(T.repetir_min==null?30:T.repetir_min)+'" style="width:60px;'+TGIS+'"> <span class=s>min (0 = não repete)</span></div>';
+ var EA=T.empresas_aviso||[T.empresa_aviso],WP=T.wa_por_empresa||{};
+ h+='<div style="margin-top:10px"><span class=s>Avisar as empresas (celular/ntfy de cada uma e, no WhatsApp, os números/grupos de avisos de vendas de cada uma)</span>'+(T.empresas||[]).map(function(n){return '<label style="display:block;padding:7px 0"><input type=checkbox class=tge value="'+esc(n)+'"'+(EA.indexOf(n)>=0?' checked':'')+'> '+esc(n)+' <span class=s>('+(WP[n]||0)+' no WhatsApp)</span></label>'}).join("")+'</div>';
+ h+='<label style="display:block;padding:9px 0 2px"><input type=checkbox id=tgvol'+(T.avisar_voltou!==false?' checked':'')+'> Avisar quando voltar a postar</label><label style="display:block;padding:7px 0"><input type=checkbox id=tgwa'+(T.whatsapp?' checked':'')+'> Mandar também no WhatsApp (destinos das empresas marcadas)</label>';
+ h+='<button id=tgsalvar style="width:100%;margin-top:8px;background:#1f8f4e;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600">Salvar Telegram no PC</button><div class=s id=tgcmsg style="text-align:center;margin-top:8px">'+(T.enviado?'Configuração do PC de '+esc(T.enviado):'')+'</div></div>';
+ return h}
+function tgLigar(){if(!$("tgsalvar"))return;
+ function xs(){document.querySelectorAll("#tggr .tgx").forEach(function(b){b.onclick=function(){b.parentNode.remove()}})}
+ xs();
+ function nova(nome){var d=document.createElement("div");d.innerHTML=tgLinha({nome:nome,limite_min:10,ativo:true});$("tggr").appendChild(d.firstChild);xs()}
+ $("tgadd").onclick=function(){nova("")};
+ $("tgsel").onchange=function(){if(this.value){var v=[].slice.call(document.querySelectorAll("#tggr .tgn")).filter(function(x){return !x.value.trim()})[0];if(v)v.value=this.value;else nova(this.value)}this.value=""};
+ $("tgsalvar").onclick=function(){var gs=[],erro="";
+  document.querySelectorAll("#tggr .tgl").forEach(function(l){var n=l.querySelector(".tgn").value.trim(),m=parseInt(l.querySelector(".tgm").value,10);if(!n)return;if(!(m>=1)){erro="Limite inválido em "+n;return}gs.push({nome:n,limite_min:m,ativo:l.querySelector(".tga").checked})});
+  if(erro){$("tgcmsg").textContent=erro;return}
+  tgPedir({grupos:gs,ativo:$("tgat").checked,repetir_min:Math.max(0,parseInt($("tgrep").value,10)||0),empresas_aviso:[].slice.call(document.querySelectorAll("#out .tge:checked")).map(function(x){return x.value}),avisar_voltou:$("tgvol").checked,whatsapp:$("tgwa").checked},this,"tgcmsg")};
+ if($("tgsair"))$("tgsair").onclick=function(){if(confirm("Desconectar a conta do Telegram do monitor?"))tgPedir({login:{passo:"sair"}},this,"tglmsg")};
+ if($("tgcod"))$("tgcod").onclick=function(){tgPedir({login:{passo:"codigo",api_id:$("tgid").value.trim(),api_hash:$("tghash").value.trim(),telefone:$("tgtel").value.trim()}},this,"tglmsg")};
+ if($("tgent"))$("tgent").onclick=function(){if(!$("tgc").value.trim()&&!$("tgs").value){$("tglmsg").textContent="Digite o código.";return}tgPedir({login:{passo:"entrar",codigo:$("tgc").value.trim(),senha:$("tgs").value}},this,"tglmsg")}}
+setInterval(function(){if(ABA=="tg"&&document.visibilityState=="visible")carregar()},60000);
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
-function configuracoes(){var Z=R.zap_cfg||{};if(!Z.destinos){$("out").innerHTML="<div id=msg>O PC ainda não mandou as configurações do WhatsApp. Deixe o programa aberto no PC e volte aqui em 1 minuto.</div>";return}
+function configuracoes(){var Z=R.zap_cfg||{};if(!Z.destinos){$("out").innerHTML=tgCfgHtml()+"<div id=msg>O PC ainda não mandou as configurações do WhatsApp. Deixe o programa aberto no PC e volte aqui em 1 minuto.</div>";tgLigar();return}
  var D=Z.destinos||[],E=Z.empresas||{},h="";
  function caixas(k,marc){marc=marc||[];if(!D.length)return "<div class=s style=margin-top:4px>Nenhum número ou grupo. Cadastre no programa do PC (aba WhatsApp).</div>";return D.map(function(d){return "<label style=\"display:block;padding:7px 0\"><input type=checkbox data-k=\""+esc(k)+"\" value=\""+esc(d.id)+"\""+(marc.indexOf(d.id)>=0?" checked":"")+"> "+(d.grupo?"👥 ":"📱 ")+esc(d.nome)+"</label>"}).join("")}
  h+="<div class=c style=margin:12px 0><span class=s>WhatsApp do PC</span><b style=\"font-size:17px;color:"+(Z.conectado?"#4ade80":"#f5c451")+"\">"+(Z.conectado?"✅ Conectado":"⚠️ Desconectado")+"</b><span class=s>"+esc([Z.numero,Z.apelido].filter(Boolean).join(" • "))+"</span></div>";
@@ -104,7 +167,7 @@ function configuracoes(){var Z=R.zap_cfg||{};if(!Z.destinos){$("out").innerHTML=
  Object.keys(E).forEach(function(n){h+="<div class=c style=margin:12px 0><b style=font-size:17px>"+esc(n)+(E[n].ativo===false?" <span class=s>(desligada)</span>":"")+"</b><div class=s style=margin-top:10px>Resumo do dia vai para</div>"+caixas(n+"|resumo",E[n].resumo)+"<div class=s style=margin-top:10px>Avisos de vendas vão para</div>"+caixas(n+"|avisos",E[n].avisos)+"</div>"});
  h+="<div class=c style=margin:12px 0><b style=font-size:17px>Números do IACycle</b><label style=\"display:block;padding:9px 0\"><input type=checkbox id=cvig"+(Z.vigia?" checked":"")+"> Vigiar os WhatsApp (avisa quando um cai)</label><span class=s>Conferir a cada</span> <input id=cint type=number min=1 value=\""+esc(Z.intervalo||5)+"\" style=\"width:60px;background:#0a1324;color:#e8efff;border:1px solid #2a4680;border-radius:8px;padding:6px\"> <span class=s>min</span><div class=s style=margin-top:10px>Aviso de número caído vai para</div>"+caixas("|iac",Z.iac)+"</div>";
  h+="<button id=csalvar style=\"width:100%;background:#1f8f4e;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600\">Salvar no PC</button><div class=s id=cmsg style=\"text-align:center;margin-top:8px\">"+(Z.atualizado?"Configuração do PC de "+esc(Z.atualizado):"")+"</div>";
- $("out").innerHTML=h;$("csalvar").onclick=salvarCfg}
+ $("out").innerHTML=tgCfgHtml()+'<div class=c style="margin:12px 0 0"><b style="font-size:17px">💬 WhatsApp</b></div>'+h;$("csalvar").onclick=salvarCfg;tgLigar()}
 function salvarCfg(){var b=$("csalvar"),out={empresas:{},iac:[],vigia:$("cvig").checked,intervalo:Number($("cint").value)||5};
  Object.keys((R.zap_cfg||{}).empresas||{}).forEach(function(n){out.empresas[n]={resumo:[],avisos:[]}});
  document.querySelectorAll("#out input[type=checkbox][data-k]").forEach(function(x){if(!x.checked)return;var k=x.dataset.k,i=k.lastIndexOf("|"),n=k.slice(0,i),t=k.slice(i+1);if(t=="iac")out.iac.push(x.value);else if(out.empresas[n])out.empresas[n][t].push(x.value)});
@@ -216,7 +279,7 @@ $("zenv").onclick=function(){var b=this,de=$("zde").value,ate=$("zate").value,de
   b.disabled=false;$("zpan").style.display="none";var n=String(D.whatsapp||"").replace(/\D/g,"");if(n&&n.length<=11)n="55"+n;location.href="https://wa.me/"+n+"?text="+encodeURIComponent(t)})
  .withFailureHandler(zfalha(b)).dadosPeriodo(TK,de,ate,EMP||(R&&R.empresa)||"")};
 $("emp").onchange=function(){EMP=this.value;carregar()};
-document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){ABA=b.dataset.t;document.querySelectorAll(".tabs button").forEach(function(x){x.className=x==b?"on":""});mostrar()}});
+document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){abrirAba(b.dataset.t)}});
 document.querySelectorAll(".bt button").forEach(function(b){b.onclick=function(){var x=per(b.dataset.p);$("de").value=x[0];$("ate").value=x[1];marca(b.dataset.p);carregar()}});
 ["de","ate"].forEach(function(i){$(i).onchange=function(){marca("");carregar()}});
 $("mes").onchange=mostrar;

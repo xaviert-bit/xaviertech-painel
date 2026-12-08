@@ -252,7 +252,11 @@ function receber(){var ms=R.receber||{},ch=Object.keys(ms).sort().reverse(),sel=
  var h="<div class=t><span class=s style=color:#dbe8ff>TOTAL A RECEBER EM "+String(m.mes).toUpperCase()+"</span><b>"+brl(m.total)+"</b><span style=color:#dbe8ff;font-size:13px>AliExpress convertido a R$ "+num2(cot)+" • "+(m.em?"atualizado "+m.em:"")+"</span></div><div class=g>";
  ["Mercado Livre","Shopee","Amazon","AliExpress"].forEach(function(p){if(!(p in v))return;h+="<div class=c><span class=s><span class=d style=background:"+COR[p]+"></span>"+p+"</span><b>"+(p=="AliExpress"?"US$ "+num2(v[p]):brl(v[p]))+"</b>"+(p=="AliExpress"?"<span class=s>≈ "+brl(v[p]*cot)+"</span>":"")+"</div>"});
  h+="</div><div class=s style=padding:4px>Mercado Livre e Amazon pagam as vendas de 2 meses antes; Shopee e AliExpress, as do mês anterior.</div>";
- $("out").innerHTML=h}
+ var bi='<div style="display:flex;gap:6px;margin:2px 0 4px"><button id=recatu style="flex:1;background:#2f80ed;color:#fff;border:0;border-radius:12px;padding:11px 4px;font-size:14px;font-weight:600">⟳ Atualizar</button><button id=recbus style="flex:1;background:#1d3566;color:#e8efff;border:0;border-radius:12px;padding:11px 4px;font-size:14px;font-weight:600">🔎 Buscar no PC</button></div><div class=s id=recmsg style="text-align:center;margin-bottom:8px">Buscar no PC: o programa confere de novo nos sites (ML, Shopee, Amazon, AliExpress).</div>';
+ $("out").innerHTML=bi+h;
+ $("recatu").onclick=function(){carregar()};
+ $("recbus").onclick=function(){var b=this,mes=sel.value;b.disabled=true;$("recmsg").textContent="Enviando ao PC…";
+  google.script.run.withSuccessHandler(function(r){b.disabled=false;$("recmsg").textContent=r.ok?"Pedido enviado: o PC busca o a receber de "+(m.mes||mes)+" (leva uns minutos). Depois toque em ⟳ Atualizar.":(r.erro||"Erro")}).withFailureHandler(function(x){b.disabled=false;$("recmsg").textContent="Erro: "+x.message}).pedirCfgPc(TK,JSON.stringify({empresa:R.empresa,buscar_receber:mes}))}}
 var HK={ML:"Mercado Livre",Shopee:"Shopee",Amazon:"Amazon",AliBRL:"AliExpress",Awin:"Awin",YouTube:"YouTube",Magalu:"Magalu"};
 function hora(k){var H=(R&&R.horas)||{},t=H[HK[k]]||"",s=t?"atualizado "+t.slice(0,5)+" "+t.slice(-5):"";if(k=="ML"&&R.ml_site)s+=(s?" • ":"")+"site até "+R.ml_site;return s?"<span class=s style=font-size:11px;display:block>"+s+"</span>":""}
 function empresas(){var s=$("emp"),L=(R&&R.empresas)||[];$("zT").style.display=L.length<2?"none":"";if(L.length<2){s.style.display="none";return}

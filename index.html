@@ -290,7 +290,7 @@ function fmtTel(n){n=String(n||"").replace(/\D/g,"");if(n.length==13)return "+55
 var ZBT='style="width:100%;margin-top:8px;background:#1d3566;color:#e8efff;border:0;border-radius:12px;padding:10px;font-size:13px;font-weight:600"';
 function zapOk(){return !!(R&&(R.zap_pc||(R.zap_cfg&&R.zap_cfg.conectado)))}
 function zCon(){var c=$("zcon"),ok=zapOk();
- c.innerHTML='<div class="s">'+(ok?"WhatsApp do PC: ✅ "+(fmtTel(R.zap_numero)||"conectado")+(R.zap_apelido?" • "+R.zap_apelido:""):"⚠️ WhatsApp do PC desconectado")+'</div><button id="zrec" '+ZBT+'>🔗 Reconectar WhatsApp do PC</button><div id="zrecp" style="display:none"></div>';
+ c.innerHTML='<div class="s">'+(ok?"WhatsApp do PC: ✅ "+(fmtTel(R.zap_numero)||"conectado")+(R.zap_apelido?" • "+R.zap_apelido:""):"⚠️ WhatsApp do PC desconectado")+'</div><button id="zrec" '+ZBT+'>🔗 Conectar / trocar WhatsApp do PC (QR code)</button><div id="zrecp" style="display:none"></div>';
  $("zrec").onclick=zRecPainel}
 function zRecPainel(){var p=$("zrecp");if(p.style.display==""){p.style.display="none";return}p.style.display="";
  p.innerHTML='<div class="s" style="margin-top:10px">Número que vai ficar conectado</div><input id="znum" type="tel" style="width:100%;box-sizing:border-box;margin-top:4px" value="'+(fmtTel(R.zap_numero)||"")+'">'+
